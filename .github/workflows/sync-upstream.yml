@@ -45,9 +45,8 @@ jobs:
           git push --force origin sync/upstream-master
           pr_number=$(gh pr list --head sync/upstream-master --base master --json number --jq '.[0].number')
           if [ -z "$pr_number" ]; then
-            pr_url=$(gh pr create --base master --head sync/upstream-master \
-              --title "Sync upstream Umami" \
-              --body $'Sync automatique depuis `umami-software/umami@master`.\n\n⚠️ Après merge : la RLS des nouvelles tables de `public` est appliquée automatiquement par l’event trigger `ensure_rls` (guide § 4.10). Le SQL manuel reste nécessaire pour les tables existantes.')
+            body_text=$'Sync automatique depuis `umami-software/umami@master`.\n\n⚠️ Après merge : la RLS des nouvelles tables de `public` est appliquée automatiquement par l’event trigger `ensure_rls` (guide § 4.10). Le SQL manuel reste nécessaire pour les tables existantes.'
+            pr_url=$(gh api "repos/${{ github.repository }}/pulls" --method POST -f title="Sync upstream Umami" -f head="sync/upstream-master" -f base="master" -f body="$body_text" --jq .html_url)
           else
             pr_url=$(gh pr view "$pr_number" --json url --jq '.url')
           fi
